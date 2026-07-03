@@ -1,0 +1,18 @@
+{
+  "name": "kopla-inventario",
+  "version": "0.1.0",
+  "description": "Inventario de colores Kopla Manufactures — registro por chip NFC (Web NFC) y manual",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.21.2"
+  }
+}

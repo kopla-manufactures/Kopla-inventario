@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101418">
+  <title>Kopla Inventario</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Kopla Inventario</h1>
+  </header>
+
+  <main id="main">
+    <!-- ============ INICIO ============ -->
+    <section id="view-inicio" class="view">
+      <div class="tiles">
+        <div class="tile"><span class="tile-num" id="stat-colores">–</span><span class="tile-label">Colores</span></div>
+        <div class="tile" id="tile-bajo"><span class="tile-num" id="stat-bajo">–</span><span class="tile-label">Stock bajo</span></div>
+        <div class="tile"><span class="tile-num" id="stat-entradas">–</span><span class="tile-label">Entradas hoy</span></div>
+        <div class="tile"><span class="tile-num" id="stat-salidas">–</span><span class="tile-label">Salidas hoy</span></div>
+      </div>
+
+      <div id="dash-sections"></div>
+    </section>
+
+    <!-- ============ ESCANEAR ============ -->
+    <section id="view-escanear" class="view hidden">
+      <div id="nfc-zone" class="nfc-zone">
+        <button id="btn-scan" class="btn-scan" type="button">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 8.5a7 7 0 0 1 12 0"/><path d="M8.5 11.5a4 4 0 0 1 7 0"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Escanear chip NFC</span>
+        </button>
+        <p id="nfc-status" class="nfc-status">Acerca el celular al chip del contenedor.</p>
+      </div>
+
+      <div class="divider"><span>o registra manualmente</span></div>
+
+      <label class="field">
+        <span>Buscar color</span>
+        <input type="search" id="scan-search" placeholder="Ej. Rojo carmín" autocomplete="off">
+      </label>
+      <ul id="scan-results" class="color-list"></ul>
+    </section>
+
+    <!-- ============ COLORES ============ -->
+    <section id="view-colores" class="view hidden">
+      <div class="row-between">
+        <label class="field grow">
+          <span class="visually-hidden">Buscar color</span>
+          <input type="search" id="color-search" placeholder="Buscar color…" autocomplete="off">
+        </label>
+        <button id="btn-nuevo-color" class="btn primary" type="button">+ Nuevo</button>
+      </div>
+      <ul id="color-list" class="color-list"></ul>
+    </section>
+
+    <!-- ============ MOVIMIENTOS ============ -->
+    <section id="view-movimientos" class="view hidden">
+      <div class="chips" role="group" aria-label="Filtrar por tipo">
+        <button class="chip active" data-type="" type="button">Todos</button>
+        <button class="chip" data-type="entrada" type="button">Entradas</button>
+        <button class="chip" data-type="salida" type="button">Salidas</button>
+        <button class="chip" data-type="ajuste" type="button">Ajustes</button>
+      </div>
+      <ul id="movement-list" class="movement-list"></ul>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación principal">
+    <button class="tab active" data-view="inicio" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="tab" data-view="escanear" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8.5a7 7 0 0 1 12 0"/><path d="M8.5 11.5a4 4 0 0 1 7 0"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>
+      <span>Escanear</span>
+    </button>
+    <button class="tab" data-view="colores" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="8" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+      <span>Colores</span>
+    </button>
+    <button class="tab" data-view="movimientos" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13"/><path d="m3.5 13.5 3.5 3.5 3.5-3.5"/><path d="M17 20V7"/><path d="m13.5 10.5 3.5-3.5 3.5 3.5"/></svg>
+      <span>Movimientos</span>
+    </button>
+  </nav>
+
+  <!-- ============ SHEET: MOVIMIENTO ============ -->
+  <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+
+  <div id="sheet-movimiento" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="mov-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <span id="mov-swatch" class="swatch big"></span>
+      <div>
+        <h2 id="mov-title">Color</h2>
+        <p id="mov-stock" class="muted"></p>
+      </div>
+    </div>
+    <form id="form-movimiento">
+      <div class="seg" role="group" aria-label="Tipo de movimiento">
+        <button type="button" class="seg-btn active" data-mtype="salida">Salida (gasto)</button>
+        <button type="button" class="seg-btn" data-mtype="entrada">Entrada</button>
+        <button type="button" class="seg-btn" data-mtype="ajuste">Ajuste</button>
+      </div>
+      <label class="field">
+        <span id="mov-qty-label">Cantidad</span>
+        <div class="qty-row">
+          <input type="number" id="mov-qty" inputmode="decimal" step="any" min="0" required>
+          <span id="mov-unit" class="unit"></span>
+        </div>
+      </label>
+      <div class="presets" id="mov-presets"></div>
+      <label class="field">
+        <span>Nota (opcional)</span>
+        <input type="text" id="mov-note" placeholder="Ej. Pedido #42" autocomplete="off">
+      </label>
+      <p id="mov-error" class="error hidden" role="alert"></p>
+      <button type="submit" class="btn primary block" id="mov-submit">Registrar salida</button>
+    </form>
+  </div>
+
+  <!-- ============ SHEET: COLOR (crear/editar) ============ -->
+  <div id="sheet-color" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="color-form-title">
+    <div class="sheet-handle"></div>
+    <h2 id="color-form-title">Nuevo color</h2>
+    <form id="form-color">
+      <label class="field">
+        <span>Nombre *</span>
+        <input type="text" id="cf-name" required autocomplete="off" placeholder="Ej. Azul cobalto">
+      </label>
+      <div class="row-2">
+        <label class="field">
+          <span>Color</span>
+          <input type="color" id="cf-hex" value="#4477aa">
+        </label>
+        <label class="field">
+          <span>Material</span>
+          <input type="text" id="cf-material" placeholder="Ej. PLA, resina…" autocomplete="off">
+        </label>
+      </div>
+      <div class="row-2">
+        <label class="field">
+          <span>Unidad</span>
+          <select id="cf-unit">
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L</option>
+            <option value="mL">mL</option>
+            <option value="unidades">unidades</option>
+            <option value="rollos">rollos</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Stock mínimo (alerta)</span>
+          <input type="number" id="cf-min" inputmode="decimal" step="any" min="0" value="0">
+        </label>
+      </div>
+      <label class="field" id="cf-stock-field">
+        <span>Stock inicial</span>
+        <input type="number" id="cf-stock" inputmode="decimal" step="any" min="0" value="0">
+      </label>
+      <p id="cf-error" class="error hidden" role="alert"></p>
+      <button type="submit" class="btn primary block">Guardar color</button>
+      <button type="button" id="cf-delete" class="btn danger block hidden">Eliminar color</button>
+    </form>
+  </div>
+
+  <!-- ============ SHEET: VINCULAR CHIP ============ -->
+  <div id="sheet-vincular" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="vinc-title">
+    <div class="sheet-handle"></div>
+    <h2 id="vinc-title">Chip nuevo detectado</h2>
+    <p class="muted">UID: <code id="vinc-uid"></code></p>
+    <p>Este chip no está vinculado. Elige a qué color pertenece:</p>
+    <label class="field">
+      <span class="visually-hidden">Buscar color</span>
+      <input type="search" id="vinc-search" placeholder="Buscar color…" autocomplete="off">
+    </label>
+    <ul id="vinc-results" class="color-list compact"></ul>
+    <p id="vinc-error" class="error hidden" role="alert"></p>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
